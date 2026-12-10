@@ -267,6 +267,22 @@ class ComprehensionChecker:
                     and isinstance(node.args[0].slice.step.op, ast.USub)
                     and isinstance(node.args[0].slice.step.operand, ast.Constant)
                     and node.args[0].slice.step.operand.value == 1
+                    and not (
+                        # Python's sort is stable, so with a key the input
+                        # order decides how items with equal keys are ordered.
+                        node.func.id == "sorted"
+                        and (
+                            has_double_star_args(node)
+                            or any(
+                                keyword.arg == "key"
+                                and not (
+                                    isinstance(keyword.value, ast.Constant)
+                                    and keyword.value.value is None
+                                )
+                                for keyword in node.keywords
+                            )
+                        )
+                    )
                 ):
                     yield (
                         node.lineno,
