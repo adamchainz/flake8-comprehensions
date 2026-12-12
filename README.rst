@@ -237,3 +237,12 @@ For example:
 
 * Rewrite ``{x: 1 for x in iterable}`` as ``dict.fromkeys(iterable, 1)``
 * Rewrite ``{x: None for x in iterable}`` as ``dict.fromkeys(iterable)``
+
+C421: Unnecessary ``<set/set comprehension>`` passed to set() - remove the outer call to set()
+------------------------------------------------------------------------------------------------
+
+It's unnecessary to use a ``set`` around a set literal or set comprehension, since either syntax already constructs a set.
+For example:
+
+* Rewrite ``set({1, 2})`` as ``{1, 2}``
+* Rewrite ``set({x + 1 for x in iterable})`` as ``{x + 1 for x in iterable}``
