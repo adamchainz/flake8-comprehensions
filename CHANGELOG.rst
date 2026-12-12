@@ -5,6 +5,8 @@ Changelog
 Unreleased
 ----------
 
+* Add rule C421 to check for calls passing a set literal or set comprehension to ``set()``.
+
 * Drop Python 3.10 support.
 
 * Support Python 3.15.

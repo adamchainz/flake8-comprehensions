@@ -49,6 +49,10 @@ class ComprehensionChecker:
         "C420": (
             "C420 Unnecessary {type} comprehension - rewrite using dict.fromkeys()."
         ),
+        "C421": (
+            "C421 Unnecessary {type} passed to set() - "
+            + "remove the outer call to set()."
+        ),
     }
 
     def run(self) -> Generator[tuple[int, int, str, type[Any]]]:
@@ -143,6 +147,23 @@ class ComprehensionChecker:
                         node.lineno,
                         node.col_offset,
                         self.messages["C418"].format(type=type_),
+                        type(self),
+                    )
+
+                elif (
+                    num_positional_args == 1
+                    and num_keyword_args == 0
+                    and isinstance(node.args[0], (ast.Set, ast.SetComp))
+                    and node.func.id == "set"
+                ):
+                    if isinstance(node.args[0], ast.Set):
+                        type_ = "set"
+                    else:
+                        type_ = "set comprehension"
+                    yield (
+                        node.lineno,
+                        node.col_offset,
+                        self.messages["C421"].format(type=type_),
                         type(self),
                     )
 
