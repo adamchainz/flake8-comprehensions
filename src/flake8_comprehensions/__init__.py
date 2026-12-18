@@ -321,52 +321,47 @@ class ComprehensionChecker:
                             type(self),
                         )
 
-            elif isinstance(node, (ast.DictComp, ast.ListComp, ast.SetComp)):
+            elif isinstance(node, (ast.DictComp, ast.ListComp, ast.SetComp)) and (
+                len(node.generators) == 1
+                and not node.generators[0].ifs
+                and not node.generators[0].is_async
+            ):
                 if (
-                    len(node.generators) == 1
-                    and not node.generators[0].ifs
-                    and not node.generators[0].is_async
+                    isinstance(node, (ast.ListComp, ast.SetComp))
+                    and isinstance(node.elt, ast.Name)
+                    and isinstance(node.generators[0].target, ast.Name)
+                    and node.elt.id == node.generators[0].target.id
+                ) or (
+                    isinstance(node, ast.DictComp)
+                    and isinstance(node.key, ast.Name)
+                    and isinstance(node.value, ast.Name)
+                    and isinstance(node.generators[0].target, ast.Tuple)
+                    and len(node.generators[0].target.elts) == 2
+                    and isinstance(node.generators[0].target.elts[0], ast.Name)
+                    and node.generators[0].target.elts[0].id == node.key.id
+                    and isinstance(node.generators[0].target.elts[1], ast.Name)
+                    and node.generators[0].target.elts[1].id == node.value.id
                 ):
-                    if (
-                        isinstance(node, (ast.ListComp, ast.SetComp))
-                        and isinstance(node.elt, ast.Name)
-                        and isinstance(node.generators[0].target, ast.Name)
-                        and node.elt.id == node.generators[0].target.id
-                    ) or (
-                        isinstance(node, ast.DictComp)
-                        and isinstance(node.key, ast.Name)
-                        and isinstance(node.value, ast.Name)
-                        and isinstance(node.generators[0].target, ast.Tuple)
-                        and len(node.generators[0].target.elts) == 2
-                        and isinstance(node.generators[0].target.elts[0], ast.Name)
-                        and node.generators[0].target.elts[0].id == node.key.id
-                        and isinstance(node.generators[0].target.elts[1], ast.Name)
-                        and node.generators[0].target.elts[1].id == node.value.id
-                    ):
-                        yield (
-                            node.lineno,
-                            node.col_offset,
-                            self.messages["C416"].format(
-                                type=comp_type[node.__class__]
-                            ),
-                            type(self),
-                        )
+                    yield (
+                        node.lineno,
+                        node.col_offset,
+                        self.messages["C416"].format(type=comp_type[node.__class__]),
+                        type(self),
+                    )
 
-                    elif (
-                        isinstance(node, ast.DictComp)
-                        and isinstance(node.key, ast.Name)
-                        and isinstance(node.value, ast.Constant)
-                        and isinstance(node.generators[0].target, ast.Name)
-                        and node.key.id == node.generators[0].target.id
-                    ):
-                        yield (
-                            node.lineno,
-                            node.col_offset,
-                            self.messages["C420"].format(
-                                type=comp_type[node.__class__]
-                            ),
-                            type(self),
-                        )
+                elif (
+                    isinstance(node, ast.DictComp)
+                    and isinstance(node.key, ast.Name)
+                    and isinstance(node.value, ast.Constant)
+                    and isinstance(node.generators[0].target, ast.Name)
+                    and node.key.id == node.generators[0].target.id
+                ):
+                    yield (
+                        node.lineno,
+                        node.col_offset,
+                        self.messages["C420"].format(type=comp_type[node.__class__]),
+                        type(self),
+                    )
 
 
 def has_star_args(call_node: ast.Call) -> bool:
