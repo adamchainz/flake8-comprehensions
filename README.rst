@@ -178,6 +178,7 @@ C415: Unnecessary subscript reversal of iterable within ``<reversed/set/sorted>`
 -------------------------------------------------------------------------------------
 
 It's unnecessary to reverse the order of an iterable when passing it into one of the listed functions will change the order again.
+One exception is ``sorted()`` with a non-``None`` ``key``, including potentially through a ``**`` expansion, since the stable sort keeps the reversed order for items with equal keys.
 For example:
 
 * Rewrite ``set(iterable[::-1])`` as ``set(iterable)``
