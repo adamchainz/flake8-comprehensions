@@ -5,6 +5,8 @@ Changelog
 Unreleased
 ----------
 
+* Fix C400 and C401 to recommend passing the iterable directly to ``list()`` or ``set()`` when the generator forwards every item unchanged. This avoids cycling between the C400/C401 and C416 suggestions.
+
 * Drop Python 3.10 support.
 
 * Support Python 3.15.

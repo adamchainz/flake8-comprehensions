@@ -60,6 +60,8 @@ For example:
 * Rewrite ``set(f(x) for x in foo)`` as ``{f(x) for x in foo}``
 * Rewrite ``dict((x, f(x)) for x in foo)`` as ``{x: f(x) for x in foo}``
 
+When a generator passes each item through unchanged, pass the iterable directly to the constructor. For example, rewrite ``list(x for x in foo)`` as ``list(foo)`` and ``set(x for x in foo)`` as ``set(foo)``.
+
 C403-404: Unnecessary list comprehension - rewrite as a ``<set/dict>`` comprehension.
 -------------------------------------------------------------------------------------
 

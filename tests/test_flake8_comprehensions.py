@@ -112,6 +112,27 @@ def test_C401_fail(code, failures, flake8_path):
     assert result.out_lines == failures
 
 
+@pytest.mark.parametrize(("constructor", "rule"), [("list", "C400"), ("set", "C401")])
+def test_identity_generator_recommends_direct_constructor(
+    constructor, rule, flake8_path
+):
+    example = flake8_path / "example.py"
+    example.write_text(f"{constructor}(item for item in values())")
+    assert flake8_path.run_flake8().out_lines == [
+        f"./example.py:1:1: {rule} Unnecessary generator - "
+        f"pass the iterable directly to {constructor}()."
+    ]
+
+    example.write_text(f"{constructor}(values())")
+    assert flake8_path.run_flake8().out_lines == []
+
+    example.write_text(f"{constructor}(item for item in values() if item)")
+    assert flake8_path.run_flake8().out_lines == [
+        f"./example.py:1:1: {rule} Unnecessary generator - "
+        f"rewrite as a {constructor} comprehension."
+    ]
+
+
 @pytest.mark.parametrize(
     "code",
     [

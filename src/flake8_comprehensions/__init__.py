@@ -66,10 +66,16 @@ class ComprehensionChecker:
                     and node.func.id in ("list", "set")
                 ):
                     msg_key = {"list": "C400", "set": "C401"}[node.func.id]
+                    message = self.messages[msg_key]
+                    if is_identity_comprehension(node.args[0]):
+                        message = (
+                            f"{msg_key} Unnecessary generator - "
+                            f"pass the iterable directly to {node.func.id}()."
+                        )
                     yield (
                         node.lineno,
                         node.col_offset,
-                        self.messages[msg_key],
+                        message,
                         type(self),
                     )
 
@@ -328,9 +334,7 @@ class ComprehensionChecker:
             ):
                 if (
                     isinstance(node, (ast.ListComp, ast.SetComp))
-                    and isinstance(node.elt, ast.Name)
-                    and isinstance(node.generators[0].target, ast.Name)
-                    and node.elt.id == node.generators[0].target.id
+                    and is_identity_comprehension(node)
                 ) or (
                     isinstance(node, ast.DictComp)
                     and isinstance(node.key, ast.Name)
@@ -362,6 +366,21 @@ class ComprehensionChecker:
                         self.messages["C420"].format(type=comp_type[node.__class__]),
                         type(self),
                     )
+
+
+def is_identity_comprehension(
+    node: ast.GeneratorExp | ast.ListComp | ast.SetComp,
+) -> bool:
+    if len(node.generators) != 1:
+        return False
+    generator = node.generators[0]
+    return (
+        not generator.ifs
+        and not generator.is_async
+        and isinstance(node.elt, ast.Name)
+        and isinstance(generator.target, ast.Name)
+        and node.elt.id == generator.target.id
+    )
 
 
 def has_star_args(call_node: ast.Call) -> bool:
