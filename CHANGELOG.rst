@@ -7,6 +7,8 @@ Unreleased
 
 * Drop Python 3.10 support.
 
+* Fix C414 false positive on ``sorted(sorted(...), key=...)``. The inner sort breaks ties for the outer key sort, so it is only redundant when both calls sort by the same key.
+
 * Support Python 3.15.
 
 * Switch package build backend from setuptools to `uv_build <https://docs.astral.sh/uv/concepts/build-backend/>`__.

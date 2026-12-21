@@ -610,6 +610,10 @@ def test_C413_fail(code, failures, flake8_path):
         "list(set(a))",
         "tuple(set(a))",
         "sorted(set(a))",
+        # The inner call breaks ties for the outer key sort.
+        "sorted(sorted(a), key=len)",
+        "sorted(sorted(a, key=str), key=len)",
+        "sorted(reversed(a), key=len)",
     ],
 )
 def test_C414_pass(code, flake8_path):
@@ -685,6 +689,10 @@ def test_C414_pass(code, flake8_path):
         (
             "sorted(reversed(a))",
             ["./example.py:1:1: C414 Unnecessary reversed call within sorted()."],
+        ),
+        (
+            "sorted(sorted(a, key=len), key=len)",
+            ["./example.py:1:1: C414 Unnecessary sorted call within sorted()."],
         ),
         (
             "sorted(reversed(a), reverse=True)",
