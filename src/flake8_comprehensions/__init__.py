@@ -246,6 +246,14 @@ class ComprehensionChecker:
                         )
                         or (node.func.id == "set" and node.args[0].func.id == "set")
                     )
+                    and not (
+                        # The inner call breaks ties for the outer key sort, so
+                        # it is only redundant when both sort by the same key.
+                        node.func.id == "sorted"
+                        and node.args[0].func.id in {"reversed", "sorted"}
+                        and any(keyword.arg == "key" for keyword in node.keywords)
+                        and not _same_sort_key(node, node.args[0])
+                    )
                 ):
                     yield (
                         node.lineno,
@@ -377,3 +385,18 @@ comp_type = {
     ast.ListComp: "list",
     ast.SetComp: "set",
 }
+
+
+def _same_sort_key(outer: ast.Call, inner: ast.Call) -> bool:
+    """Return True when both calls sort by the same key expression."""
+    outer_key = next(
+        (keyword.value for keyword in outer.keywords if keyword.arg == "key"), None
+    )
+    inner_key = next(
+        (keyword.value for keyword in inner.keywords if keyword.arg == "key"), None
+    )
+    return (
+        outer_key is not None
+        and inner_key is not None
+        and ast.dump(outer_key) == ast.dump(inner_key)
+    )
