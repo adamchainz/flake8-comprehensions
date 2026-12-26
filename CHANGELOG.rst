@@ -5,6 +5,9 @@ Changelog
 Unreleased
 ----------
 
+* Fix a C415 false positive for ``sorted()`` calls with a non-``None`` ``key``, including potentially through a ``**`` expansion.
+  Python's sort is stable, so reversing the input changes the order of items with equal keys.
+
 * Drop Python 3.10 support.
 
 * Support Python 3.15.

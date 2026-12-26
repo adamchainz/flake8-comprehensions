@@ -704,6 +704,10 @@ def test_C414_fail(code, failures, flake8_path):
         "set([2, 3, 1][::1])",
         "sorted([2, 3, 1][::1])",
         "reversed([2, 3, 1][::1])",
+        # Stable sort: the reversal decides the order of items with equal keys.
+        "sorted([2, 3, 1][::-1], key=abs)",
+        "sorted([2, 3, 1][::-1], key=abs, reverse=True)",
+        "sorted([2, 3, 1][::-1], **kwargs)",
     ],
 )
 def test_C415_pass(code, flake8_path):
@@ -731,6 +735,13 @@ def test_C415_pass(code, flake8_path):
         ),
         (
             "sorted([2, 3, 1][::-1], reverse=True)",
+            [
+                "./example.py:1:1: C415 Unnecessary subscript reversal of iterable "
+                + "within sorted()."
+            ],
+        ),
+        (
+            "sorted([2, 3, 1][::-1], key=None)",
             [
                 "./example.py:1:1: C415 Unnecessary subscript reversal of iterable "
                 + "within sorted()."
