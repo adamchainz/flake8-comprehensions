@@ -1018,3 +1018,42 @@ def test_C420_fail(code, failures, flake8_path):
     (flake8_path / "example.py").write_text(dedent(code))
     result = flake8_path.run_flake8()
     assert result.out_lines == failures
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "set({})",
+        "set({'a': 1})",
+        "set({1, 2}, a=1)",
+    ],
+)
+def test_C421_pass(code, flake8_path):
+    (flake8_path / "example.py").write_text(dedent(code))
+    result = flake8_path.run_flake8()
+    assert result.out_lines == []
+
+
+@pytest.mark.parametrize(
+    "code,failures",
+    [
+        (
+            "set({1, 2})",
+            [
+                "./example.py:1:1: C421 Unnecessary set passed to set() - "
+                + "remove the outer call to set()."
+            ],
+        ),
+        (
+            "set({x + 1 for x in range(10)})",
+            [
+                "./example.py:1:1: C421 Unnecessary set comprehension passed "
+                + "to set() - remove the outer call to set()."
+            ],
+        ),
+    ],
+)
+def test_C421_fail(code, failures, flake8_path):
+    (flake8_path / "example.py").write_text(dedent(code))
+    result = flake8_path.run_flake8()
+    assert result.out_lines == failures
