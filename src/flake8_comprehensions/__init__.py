@@ -97,6 +97,11 @@ class ComprehensionChecker:
                     and isinstance(node.args[0], ast.ListComp)
                     and node.func.id in ("list", "set", "any", "all")
                 ):
+                    # any() and all() cannot consume async generators.
+                    if node.func.id in ("any", "all") and any(
+                        gen.is_async for gen in node.args[0].generators
+                    ):
+                        continue
                     msg_key = {
                         "list": "C411",
                         "set": "C403",
