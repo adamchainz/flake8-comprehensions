@@ -932,6 +932,14 @@ def test_C418_fail(code, failures, flake8_path):
     [
         "any(num == 3 for num in range(5))",
         "all(num == 3 for num in range(5))",
+        """\
+        async def check(items):
+            return any([item > 0 async for item in items])
+        """,
+        """\
+        async def check(groups):
+            return all([item > 0 for group in groups async for item in group])
+        """,
     ],
 )
 def test_C419_pass(code, flake8_path):
